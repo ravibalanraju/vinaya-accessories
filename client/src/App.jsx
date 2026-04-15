@@ -1,0 +1,33 @@
+import { Route, Routes } from 'react-router-dom'
+import Footer from './components/Footer.jsx'
+import Navbar from './components/Navbar.jsx'
+import useScrollToTop from './hooks/useScrollToTop.js'
+import Auth from './pages/Auth.jsx'
+import Cart from './pages/Cart.jsx'
+import Collections from './pages/Collections.jsx'
+import Home from './pages/Home.jsx'
+import NotFound from './pages/NotFound.jsx'
+import Product from './pages/Product.jsx'
+
+function App() {
+  useScrollToTop()
+
+  return (
+    <div className="app-shell">
+      <Navbar />
+      <main className="site-main">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/collections" element={<Collections />} />
+          <Route path="/product/:slug" element={<Product />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+export default App
