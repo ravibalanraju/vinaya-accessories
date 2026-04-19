@@ -1,4 +1,9 @@
 const bcrypt = require('bcryptjs')
+const {
+  getDemoOwnerPassword,
+  getOwnerEmail,
+  getOwnerName,
+} = require('../utils/ownerConfig')
 
 const demoCategories = [
   {
@@ -187,9 +192,9 @@ const demoUsers = [
   },
   {
     _id: 'demo-user-admin',
-    name: 'Vinaya Curator',
-    email: 'curator@vinaya.com',
-    password: bcrypt.hashSync('Admin@123', 10),
+    name: getOwnerName(),
+    email: getOwnerEmail(),
+    password: bcrypt.hashSync(getDemoOwnerPassword(), 10),
     isAdmin: true,
     source: 'demo',
     savedCart: [],

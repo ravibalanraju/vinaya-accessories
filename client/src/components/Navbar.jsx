@@ -2,18 +2,24 @@ import { useState } from 'react'
 import { HiOutlineMenuAlt3, HiOutlineShoppingBag, HiOutlineX } from 'react-icons/hi'
 import { Link, NavLink } from 'react-router-dom'
 import { useSelector } from 'react-redux'
-
-const navItems = [
-  { label: 'Home', to: '/' },
-  { label: 'Collections', to: '/collections' },
-  { label: 'Cart', to: '/cart' },
-  { label: 'Account', to: '/auth' },
-]
+import { isOwnerAdmin } from '../utils/owner.js'
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const cartItems = useSelector((state) => state.cart.items)
   const userInfo = useSelector((state) => state.user.userInfo)
+  const ownerAdmin = isOwnerAdmin(userInfo)
+
+  const navItems = [
+    { label: 'Home', to: '/' },
+    { label: 'Collections', to: '/collections' },
+    { label: 'Cart', to: '/cart' },
+    { label: 'Account', to: '/auth' },
+  ]
+
+  if (ownerAdmin) {
+    navItems.splice(3, 0, { label: 'Admin', to: '/admin' })
+  }
 
   let cartCount = 0
   cartItems.forEach((item) => {
@@ -69,6 +75,12 @@ function Navbar() {
               <HiOutlineShoppingBag />
               <span>{cartCount} item{cartCount === 1 ? '' : 's'}</span>
             </Link>
+
+            {ownerAdmin ? (
+              <Link className="button button--ghost button--small" to="/admin" onClick={closeMenu}>
+                Admin studio
+              </Link>
+            ) : null}
 
             <Link className="button button--small" to="/auth" onClick={closeMenu}>
               {userInfo ? userInfo.name.split(' ')[0] : 'Sign in'}

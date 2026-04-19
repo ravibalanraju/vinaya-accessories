@@ -11,6 +11,7 @@ import {
 } from '../redux/slices/userSlice.js'
 import api from '../utils/api.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
+import { isOwnerAdmin, OWNER_EMAIL } from '../utils/owner.js'
 
 function Auth() {
   const dispatch = useDispatch()
@@ -18,6 +19,7 @@ function Auth() {
   const [searchParams] = useSearchParams()
   const redirect = searchParams.get('redirect')
   const { userInfo, loading, error } = useSelector((state) => state.user)
+  const ownerAdmin = isOwnerAdmin(userInfo)
 
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({
@@ -118,7 +120,11 @@ function Auth() {
           </div>
 
           <div className="hero__actions">
-            {redirect ? (
+            {ownerAdmin ? (
+              <Link className="button" to="/admin">
+                Open admin studio
+              </Link>
+            ) : redirect ? (
               <Link className="button" to={redirect}>
                 Continue
               </Link>
@@ -127,6 +133,12 @@ function Auth() {
                 Continue shopping
               </Link>
             )}
+
+            {ownerAdmin ? (
+              <Link className="button button--ghost" to="/collections">
+                Continue shopping
+              </Link>
+            ) : null}
 
             <button
               type="button"
@@ -256,14 +268,15 @@ function Auth() {
           </div>
           <div>
             <span>Admin</span>
-            <strong>curator@vinaya.com</strong>
+            <strong>{OWNER_EMAIL}</strong>
             <small>Admin@123</small>
           </div>
         </div>
 
         <p className="summary-note">
-          If you connect MongoDB, new signups will be stored in the database. Until
-          then, the starter API still works in demo mode so you can test the flow.
+          If you connect MongoDB, set `OWNER_PASSWORD` on the backend so your owner
+          account is seeded with admin access. Until then, the starter API still
+          works in demo mode so you can test the flow.
         </p>
 
         <Link className="text-link" to="/collections">

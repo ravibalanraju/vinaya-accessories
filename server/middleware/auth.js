@@ -2,6 +2,7 @@ const jwt = require('jsonwebtoken')
 const mongoose = require('mongoose')
 const User = require('../models/User')
 const { demoUsers } = require('../data/demoStore')
+const { isOwnerEmail } = require('../utils/ownerConfig')
 
 function stripPassword(user) {
   const sourceUser = user.toObject ? user.toObject() : { ...user }
@@ -58,9 +59,9 @@ async function protect(req, res, next) {
 }
 
 function adminOnly(req, res, next) {
-  if (!req.user?.isAdmin) {
+  if (!req.user?.isAdmin || !isOwnerEmail(req.user.email)) {
     res.status(403)
-    throw new Error('Admin access required.')
+    throw new Error('Owner admin access required.')
   }
 
   next()

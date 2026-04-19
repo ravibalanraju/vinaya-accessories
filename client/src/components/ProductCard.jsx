@@ -1,7 +1,22 @@
+import { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import { Link } from 'react-router-dom'
+import { addToCart } from '../redux/slices/cartSlice.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
 
 function ProductCard({ product }) {
+  const dispatch = useDispatch()
+  const [added, setAdded] = useState(false)
+
+  function handleQuickAdd() {
+    dispatch(addToCart({ product, quantity: 1 }))
+    setAdded(true)
+
+    window.setTimeout(() => {
+      setAdded(false)
+    }, 1200)
+  }
+
   return (
     <article className="product-card">
       <Link className="product-card__media" to={`/product/${product.slug}`}>
@@ -28,9 +43,15 @@ function ProductCard({ product }) {
             <strong>{formatCurrency(product.price)}</strong>
             {product.oldPrice ? <span>{formatCurrency(product.oldPrice)}</span> : null}
           </div>
-          <Link className="text-link" to={`/product/${product.slug}`}>
-            View piece
-          </Link>
+
+          <div className="product-card__actions">
+            <button type="button" className="text-button" onClick={handleQuickAdd}>
+              {added ? 'Added' : 'Quick add'}
+            </button>
+            <Link className="text-link" to={`/product/${product.slug}`}>
+              View piece
+            </Link>
+          </div>
         </div>
       </div>
     </article>

@@ -6,6 +6,7 @@ const mongoose = require('mongoose')
 const morgan = require('morgan')
 const connectDB = require('./config/db')
 const { errorHandler, notFound } = require('./middleware/error')
+const seedOwnerUser = require('./utils/seedOwnerUser')
 
 const authRoutes = require('./routes/auth')
 const productRoutes = require('./routes/products')
@@ -60,7 +61,11 @@ app.use(notFound)
 app.use(errorHandler)
 
 async function startServer() {
-  await connectDB()
+  const isDatabaseConnected = await connectDB()
+
+  if (isDatabaseConnected) {
+    await seedOwnerUser()
+  }
 
   app.listen(PORT, () => {
     console.log(`Server listening on port ${PORT}`)

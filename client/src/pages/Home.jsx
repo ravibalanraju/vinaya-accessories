@@ -1,9 +1,10 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import ProductCard from '../components/ProductCard.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
 import useDocumentTitle from '../hooks/useDocumentTitle.js'
+import { formatCurrency } from '../utils/formatCurrency.js'
 import { fetchProducts } from '../redux/slices/productSlice.js'
 
 const collectionCards = [
@@ -48,6 +49,7 @@ const lookbookShots = [
 function Home() {
   const dispatch = useDispatch()
   const { items, status, notice } = useSelector((state) => state.products)
+  const [selectedSpotlightSlug, setSelectedSpotlightSlug] = useState('')
 
   useDocumentTitle('')
 
@@ -58,6 +60,9 @@ function Home() {
   }, [dispatch, items.length, status])
 
   const featuredProducts = items.filter((product) => product.featured).slice(0, 4)
+  const activeSpotlight =
+    featuredProducts.find((product) => product.slug === selectedSpotlightSlug) ||
+    featuredProducts[0]
 
   return (
     <div className="page">
@@ -79,12 +84,12 @@ function Home() {
           </div>
           <div className="hero__stats">
             <div>
-              <strong>06</strong>
-              <span>Starter products</span>
+              <strong>{String(items.length || 6).padStart(2, '0')}</strong>
+              <span>Curated products</span>
             </div>
             <div>
-              <strong>04</strong>
-              <span>Shop pages wired</span>
+              <strong>Owner</strong>
+              <span>Admin access ready</span>
             </div>
             <div>
               <strong>API</strong>
@@ -159,6 +164,67 @@ function Home() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="section section--narrow">
+        <SectionHeading
+          eyebrow="Interactive spotlight"
+          title="Tap through the signature pieces and lead visitors deeper into the catalog."
+          description="This section makes the homepage feel more alive, while still keeping the layout clean and easy to browse."
+        />
+
+        {activeSpotlight ? (
+          <div className="spotlight-panel">
+            <div className="spotlight-panel__media">
+              <img src={activeSpotlight.images?.[0]} alt={activeSpotlight.name} />
+            </div>
+
+            <div className="spotlight-panel__content">
+              <div className="chip-row">
+                {featuredProducts.map((product) => (
+                  <button
+                    key={product.slug}
+                    type="button"
+                    className={`chip${
+                      activeSpotlight.slug === product.slug ? ' chip--active' : ''
+                    }`}
+                    onClick={() => setSelectedSpotlightSlug(product.slug)}
+                  >
+                    {product.name}
+                  </button>
+                ))}
+              </div>
+
+              <p className="eyebrow">{activeSpotlight.collection}</p>
+              <h2>{activeSpotlight.name}</h2>
+              <p className="product-copy">{activeSpotlight.description}</p>
+
+              <div className="meta-grid">
+                <div>
+                  <span>Price</span>
+                  <strong>{formatCurrency(activeSpotlight.price)}</strong>
+                </div>
+                <div>
+                  <span>Material</span>
+                  <strong>{activeSpotlight.material}</strong>
+                </div>
+                <div>
+                  <span>Audience signal</span>
+                  <strong>{activeSpotlight.rating} / 5 rating</strong>
+                </div>
+              </div>
+
+              <div className="hero__actions">
+                <Link className="button" to={`/product/${activeSpotlight.slug}`}>
+                  View spotlight piece
+                </Link>
+                <Link className="button button--ghost" to="/collections">
+                  Explore full catalog
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="section section--narrow">

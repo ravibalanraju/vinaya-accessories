@@ -46,7 +46,7 @@ function buildProductPayload(body) {
     material: body.material || '',
     price: Number(body.price) || 0,
     oldPrice: Number(body.oldPrice) || 0,
-    images: body.images?.length ? body.images : ['/products/aurora-cascade.svg'],
+    images: body.images?.length ? body.images : ['/products/aurora-cascade.jpg'],
     featured: Boolean(body.featured),
     inventory: Number(body.inventory) || 0,
     rating: Number(body.rating) || 5,

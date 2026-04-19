@@ -26,11 +26,19 @@ Backend: [http://localhost:5000](http://localhost:5000)
 ## Demo accounts
 
 - Customer: `hello@vinaya.com` / `Vinaya@123`
-- Admin: `curator@vinaya.com` / `Admin@123`
+- Owner admin: `ravibalan79@gmail.com` / `Admin@123`
+
+## Admin studio
+
+- Route: `/admin`
+- Access is restricted to the configured owner email and admin role.
+- In demo mode, the owner admin account is available immediately.
+- In database mode, set `OWNER_EMAIL`, `OWNER_NAME`, and `OWNER_PASSWORD` on the backend so the owner account is seeded with admin access.
 
 ## Production notes
 
 - Set `VITE_API_URL` in the frontend if the API is hosted on a separate domain.
-- Set `MONGO_URI` and `JWT_SECRET` on the backend before production.
+- Set `VITE_OWNER_EMAIL` in the frontend if you want the owner login shown in the UI.
+- Set `MONGO_URI`, `JWT_SECRET`, `OWNER_EMAIL`, and `OWNER_PASSWORD` on the backend before production.
 - Add Cloudinary keys only if you want image uploads.
 - Replace the starter SVG artwork in `client/public/products/` with your final product photography when ready.

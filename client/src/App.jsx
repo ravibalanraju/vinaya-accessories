@@ -1,7 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
+import AdminRoute from './components/AdminRoute.jsx'
 import Footer from './components/Footer.jsx'
 import Navbar from './components/Navbar.jsx'
 import useScrollToTop from './hooks/useScrollToTop.js'
+import Admin from './pages/Admin.jsx'
 import Auth from './pages/Auth.jsx'
 import Cart from './pages/Cart.jsx'
 import Collections from './pages/Collections.jsx'
@@ -22,6 +24,14 @@ function App() {
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/auth" element={<Auth />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <Admin />
+              </AdminRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
