@@ -621,10 +621,14 @@ p {
 .spotlight-panel,
 .admin-grid,
 .admin-meta-grid,
+.admin-overview-grid,
+.admin-stat-grid,
 .admin-form__grid,
 .admin-form__split,
 .admin-product-card,
-.admin-product-card__actions {
+.admin-product-card__actions,
+.admin-nested-grid,
+.admin-settings-grid {
   display: grid;
   gap: 18px;
 }
@@ -958,6 +962,29 @@ p {
   gap: 28px;
 }
 
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.admin-tab {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(98, 75, 54, 0.12);
+  color: var(--text-strong);
+  font-weight: 700;
+  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.admin-tab--active {
+  background: rgba(155, 107, 46, 0.14);
+  border-color: rgba(155, 107, 46, 0.28);
+}
+
 .admin-meta-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 24px;
@@ -992,6 +1019,10 @@ p {
   align-items: start;
 }
 
+.admin-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .admin-panel {
   border-radius: var(--radius-xl);
   padding: 28px;
@@ -1013,6 +1044,74 @@ p {
 .admin-form label,
 .admin-search {
   display: block;
+}
+
+.admin-stat-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-stat-card,
+.admin-summary-card,
+.admin-category-card,
+.admin-order-card,
+.admin-customer-card,
+.admin-nested-panel {
+  border: 1px solid rgba(98, 75, 54, 0.12);
+  background: rgba(255, 255, 255, 0.68);
+  border-radius: var(--radius-lg);
+}
+
+.admin-stat-card {
+  padding: 18px;
+}
+
+.admin-stat-card span,
+.admin-order-card__status span,
+.admin-category-card__meta span,
+.admin-order-card__meta span {
+  display: block;
+  color: rgba(79, 67, 53, 0.72);
+}
+
+.admin-stat-card strong,
+.admin-order-card__status strong,
+.admin-category-card__meta strong,
+.admin-order-card__meta strong {
+  color: var(--text-strong);
+}
+
+.admin-summary-list,
+.admin-category-list,
+.admin-order-list,
+.admin-customer-list {
+  display: grid;
+  gap: 16px;
+}
+
+.admin-summary-card,
+.admin-category-card,
+.admin-order-card,
+.admin-customer-card {
+  padding: 18px;
+}
+
+.admin-summary-card,
+.admin-category-card__meta,
+.admin-order-card__header,
+.admin-order-card__status,
+.admin-order-card__meta,
+.admin-order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-category-card,
+.admin-order-card,
+.admin-customer-card {
+  display: grid;
+  gap: 16px;
 }
 
 .admin-checkbox {
@@ -1079,6 +1178,60 @@ p {
 
 .admin-delete {
   background: linear-gradient(135deg, #925143 0%, #7b2f24 100%);
+}
+
+.admin-order-card__header {
+  align-items: start;
+}
+
+.admin-order-card__status select {
+  min-width: 180px;
+}
+
+.admin-order-card__meta {
+  flex-wrap: wrap;
+}
+
+.admin-order-card__meta > div,
+.admin-customer-card .admin-order-card__meta > div {
+  flex: 1 1 180px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(248, 244, 237, 0.92);
+  border: 1px solid rgba(98, 75, 54, 0.1);
+}
+
+.admin-order-items {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-order-item {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(248, 244, 237, 0.92);
+  border: 1px solid rgba(98, 75, 54, 0.1);
+}
+
+.admin-settings-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-settings-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.admin-nested-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.admin-nested-panel {
+  padding: 18px;
+}
+
+.admin-nested-panel label + label {
+  display: block;
+  margin-top: 12px;
 }
 
 .auth-card--muted {
@@ -1181,9 +1334,13 @@ p {
   .spotlight-panel,
   .split-panel,
   .admin-grid,
+  .admin-overview-grid,
   .admin-meta-grid,
+  .admin-stat-grid,
   .admin-form__grid,
   .admin-form__split,
+  .admin-settings-grid,
+  .admin-nested-grid,
   .admin-product-card,
   .product-view,
   .cart-layout,
@@ -1201,7 +1358,13 @@ p {
 
   .admin-panel__header,
   .admin-product-card__meta,
-  .admin-product-card__actions {
+  .admin-product-card__actions,
+  .admin-summary-card,
+  .admin-category-card__meta,
+  .admin-order-card__header,
+  .admin-order-card__status,
+  .admin-order-card__meta,
+  .admin-order-item {
     display: flex;
     flex-direction: column;
     align-items: stretch;

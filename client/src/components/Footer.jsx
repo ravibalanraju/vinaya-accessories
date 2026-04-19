@@ -1,16 +1,16 @@
 import { Link } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 
 function Footer() {
+  const storefrontSettings = useSelector((state) => state.storefront.settings)
+
   return (
     <footer className="footer">
       <div className="container footer__grid">
         <div>
-          <p className="eyebrow">Vinaya accessories</p>
-          <h2>Jewelry designed for thoughtful gifting and everyday glow.</h2>
-          <p className="footer__copy">
-            This starter shop pairs a clean storefront with an Express API so you
-            can launch quickly and still grow into a fuller commerce workflow.
-          </p>
+          <p className="eyebrow">{storefrontSettings.brandName}</p>
+          <h2>{storefrontSettings.footerHeading}</h2>
+          <p className="footer__copy">{storefrontSettings.footerCopy}</p>
         </div>
 
         <div className="footer__column">
@@ -22,9 +22,11 @@ function Footer() {
 
         <div className="footer__column">
           <span className="footer__label">Support</span>
-          <span>none</span>
-          <a href="tel:7806906943">7806906943</a>
-          <span>Bangalore, India</span>
+          <span>{storefrontSettings.supportEmail}</span>
+          <a href={`tel:${storefrontSettings.supportPhone}`}>
+            {storefrontSettings.supportPhone}
+          </a>
+          <span>{storefrontSettings.supportLocation}</span>
         </div>
       </div>
     </footer>

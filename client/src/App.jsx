@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { Route, Routes } from 'react-router-dom'
 import AdminRoute from './components/AdminRoute.jsx'
 import Footer from './components/Footer.jsx'
@@ -10,9 +12,19 @@ import Collections from './pages/Collections.jsx'
 import Home from './pages/Home.jsx'
 import NotFound from './pages/NotFound.jsx'
 import Product from './pages/Product.jsx'
+import { fetchStorefrontSettings } from './redux/slices/storefrontSlice.js'
 
 function App() {
+  const dispatch = useDispatch()
+  const storefrontStatus = useSelector((state) => state.storefront.status)
+
   useScrollToTop()
+
+  useEffect(() => {
+    if (storefrontStatus === 'idle') {
+      dispatch(fetchStorefrontSettings())
+    }
+  }, [dispatch, storefrontStatus])
 
   return (
     <div className="app-shell">

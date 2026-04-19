@@ -7,48 +7,10 @@ import useDocumentTitle from '../hooks/useDocumentTitle.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
 import { fetchProducts } from '../redux/slices/productSlice.js'
 
-const collectionCards = [
-  {
-    title: 'Everyday Gold',
-    copy: 'Clean chains, soft curves, and light-catching details built for repeat wear.',
-  },
-  {
-    title: 'Occasion Glow',
-    copy: 'Elegant statement pieces with enough polish for gifting, weddings, and dinners.',
-  },
-  {
-    title: 'Layered Essentials',
-    copy: 'Stack-friendly rings and necklace sets that make styling quick and effortless.',
-  },
-]
-
-const serviceCards = [
-  'Ready-to-style collections for festive, gifting, and daily wear moments.',
-  'Starter cart, auth, and order flow already wired into the backend structure.',
-  'A calm, premium visual direction that feels launch-ready instead of placeholder.',
-]
-
-const lookbookShots = [
-  {
-    image: '/products/hero-editorial.jpg',
-    title: 'Editorial styling',
-    copy: 'Soft-focus lifestyle photography gives the homepage more warmth and aspiration.',
-  },
-  {
-    image: '/products/aurora-cascade.jpg',
-    title: 'Closer product texture',
-    copy: 'Tighter shots help customers notice chain details, finish, and shine more quickly.',
-  },
-  {
-    image: '/products/heritage-cuff.jpg',
-    title: 'Giftable presentation',
-    copy: 'Boxed and styled images make the collection feel more ready for real orders.',
-  },
-]
-
 function Home() {
   const dispatch = useDispatch()
   const { items, status, notice } = useSelector((state) => state.products)
+  const storefrontSettings = useSelector((state) => state.storefront.settings)
   const [selectedSpotlightSlug, setSelectedSpotlightSlug] = useState('')
 
   useDocumentTitle('')
@@ -68,12 +30,9 @@ function Home() {
     <div className="page">
       <section className="hero">
         <div className="hero__copy">
-          <p className="eyebrow">Vinaya accessories</p>
-          <h1>Jewelry that feels clear, graceful, and ready to sell online.</h1>
-          <p className="hero__lead">
-            A clean storefront for modern accessories, with a polished shopping
-            flow and an Express backend you can keep growing into a live store.
-          </p>
+          <p className="eyebrow">{storefrontSettings.heroEyebrow}</p>
+          <h1>{storefrontSettings.heroTitle}</h1>
+          <p className="hero__lead">{storefrontSettings.heroLead}</p>
           <div className="hero__actions">
             <Link className="button" to="/collections">
               Shop collections
@@ -81,6 +40,10 @@ function Home() {
             <Link className="button button--ghost" to="/auth">
               View account
             </Link>
+          </div>
+          <div className="hero-note">
+            <span className="hero-note__label">Storefront note</span>
+            <strong>{storefrontSettings.announcementText}</strong>
           </div>
           <div className="hero__stats">
             <div>
@@ -137,7 +100,7 @@ function Home() {
         />
 
         <div className="feature-grid">
-          {collectionCards.map((card) => (
+          {storefrontSettings.collectionCards.map((card) => (
             <article key={card.title} className="feature-card">
               <h3>{card.title}</h3>
               <p>{card.copy}</p>
@@ -154,7 +117,7 @@ function Home() {
         />
 
         <div className="lookbook-grid">
-          {lookbookShots.map((shot) => (
+          {storefrontSettings.lookbookShots.map((shot) => (
             <article key={shot.title} className="lookbook-card">
               <img src={shot.image} alt={shot.title} />
               <div className="lookbook-card__copy">
@@ -230,8 +193,8 @@ function Home() {
       <section className="section section--narrow">
         <SectionHeading
           eyebrow="Featured edit"
-          title="Pieces curated for a calm first impression."
-          description="Your homepage collection can later be controlled from the backend, but this starter set already has a balanced mix."
+          title={storefrontSettings.featuredSectionTitle}
+          description={storefrontSettings.featuredSectionDescription}
         />
 
         {notice ? <div className="notice-banner">{notice}</div> : null}
@@ -260,7 +223,7 @@ function Home() {
           </div>
 
           <div className="check-list">
-            {serviceCards.map((item) => (
+            {storefrontSettings.serviceCards.map((item) => (
               <div key={item} className="check-list__item">
                 {item}
               </div>

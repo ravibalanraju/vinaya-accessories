@@ -7,6 +7,7 @@ import { isOwnerAdmin } from '../utils/owner.js'
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
   const cartItems = useSelector((state) => state.cart.items)
+  const storefrontSettings = useSelector((state) => state.storefront.settings)
   const userInfo = useSelector((state) => state.user.userInfo)
   const ownerAdmin = isOwnerAdmin(userInfo)
 
@@ -38,8 +39,8 @@ function Navbar() {
             V
           </span>
           <span>
-            <strong>Vinaya accessories</strong>
-            <small>Modern jewelry, softly stated</small>
+            <strong>{storefrontSettings.brandName}</strong>
+            <small>{storefrontSettings.brandTagline}</small>
           </span>
         </Link>
 

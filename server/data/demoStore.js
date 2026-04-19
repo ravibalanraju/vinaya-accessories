@@ -32,6 +32,61 @@ const demoCategories = [
   },
 ]
 
+const demoStorefrontSettings = {
+  brandName: 'Vinaya accessories',
+  brandTagline: 'Modern jewelry, softly stated',
+  heroEyebrow: 'Vinaya accessories',
+  heroTitle: 'Jewelry that feels clear, graceful, and ready to sell online.',
+  heroLead:
+    'A clean storefront for modern accessories, with a polished shopping flow and an Express backend you can keep growing into a live store.',
+  announcementText: 'Owner admin access is active and ready for live catalog control.',
+  footerHeading: 'Jewelry designed for thoughtful gifting and everyday glow.',
+  footerCopy:
+    'This starter shop pairs a clean storefront with an Express API so you can launch quickly and still grow into a fuller commerce workflow.',
+  supportEmail: 'none',
+  supportPhone: '7806906943',
+  supportLocation: 'Bangalore, India',
+  featuredSectionTitle: 'Pieces curated for a calm first impression.',
+  featuredSectionDescription:
+    'Your homepage collection can later be controlled from the backend, but this starter set already has a balanced mix.',
+  collectionCards: [
+    {
+      title: 'Everyday Gold',
+      copy: 'Clean chains, soft curves, and light-catching details built for repeat wear.',
+    },
+    {
+      title: 'Occasion Glow',
+      copy: 'Elegant statement pieces with enough polish for gifting, weddings, and dinners.',
+    },
+    {
+      title: 'Layered Essentials',
+      copy: 'Stack-friendly rings and necklace sets that make styling quick and effortless.',
+    },
+  ],
+  serviceCards: [
+    'Ready-to-style collections for festive, gifting, and daily wear moments.',
+    'Starter cart, auth, and order flow already wired into the backend structure.',
+    'A calm, premium visual direction that feels launch-ready instead of placeholder.',
+  ],
+  lookbookShots: [
+    {
+      image: '/products/hero-editorial.jpg',
+      title: 'Editorial styling',
+      copy: 'Soft-focus lifestyle photography gives the homepage more warmth and aspiration.',
+    },
+    {
+      image: '/products/aurora-cascade.jpg',
+      title: 'Closer product texture',
+      copy: 'Tighter shots help customers notice chain details, finish, and shine more quickly.',
+    },
+    {
+      image: '/products/heritage-cuff.jpg',
+      title: 'Giftable presentation',
+      copy: 'Boxed and styled images make the collection feel more ready for real orders.',
+    },
+  ],
+}
+
 const demoProducts = [
   {
     _id: 'vin-aurora-cascade',
@@ -191,6 +246,16 @@ const demoUsers = [
     createdAt: new Date().toISOString(),
   },
   {
+    _id: 'demo-user-customer-2',
+    name: 'Nila Joseph',
+    email: 'nila@vinaya.com',
+    password: bcrypt.hashSync('Vinaya@123', 10),
+    isAdmin: false,
+    source: 'demo',
+    savedCart: [],
+    createdAt: '2026-04-12T09:30:00.000Z',
+  },
+  {
     _id: 'demo-user-admin',
     name: getOwnerName(),
     email: getOwnerEmail(),
@@ -202,10 +267,76 @@ const demoUsers = [
   },
 ]
 
-const demoOrders = []
+const demoOrders = [
+  {
+    _id: 'demo-order-830214',
+    customerReference: 'demo-user-customer',
+    customerName: 'Aanya Mehta',
+    customerEmail: 'hello@vinaya.com',
+    reference: 'VIN-830214',
+    items: [
+      {
+        productId: 'vin-aurora-cascade',
+        slug: 'aurora-cascade-necklace',
+        name: 'Aurora Cascade Necklace',
+        price: 129,
+        image: '/products/aurora-cascade.jpg',
+        quantity: 1,
+      },
+      {
+        productId: 'vin-rivera-drops',
+        slug: 'rivera-drop-earrings',
+        name: 'Rivera Drop Earrings',
+        price: 96,
+        image: '/products/rivera-drops.jpg',
+        quantity: 1,
+      },
+    ],
+    shippingAddress: {
+      line1: '12 MG Road',
+      city: 'Bangalore',
+      note: 'Call before delivery',
+    },
+    subtotal: 225,
+    shipping: 0,
+    total: 225,
+    status: 'Shipped',
+    createdAt: '2026-04-15T10:15:00.000Z',
+    updatedAt: '2026-04-16T08:30:00.000Z',
+  },
+  {
+    _id: 'demo-order-830298',
+    customerReference: 'demo-user-customer-2',
+    customerName: 'Nila Joseph',
+    customerEmail: 'nila@vinaya.com',
+    reference: 'VIN-830298',
+    items: [
+      {
+        productId: 'vin-lotus-bloom',
+        slug: 'lotus-bloom-studs',
+        name: 'Lotus Bloom Studs',
+        price: 79,
+        image: '/products/lotus-bloom.jpg',
+        quantity: 2,
+      },
+    ],
+    shippingAddress: {
+      line1: '44 Brigade Road',
+      city: 'Bangalore',
+      note: 'Leave at reception',
+    },
+    subtotal: 158,
+    shipping: 0,
+    total: 158,
+    status: 'Processing',
+    createdAt: '2026-04-18T13:45:00.000Z',
+    updatedAt: '2026-04-18T13:45:00.000Z',
+  },
+]
 
 module.exports = {
   demoCategories,
+  demoStorefrontSettings,
   demoProducts,
   demoUsers,
   demoOrders,

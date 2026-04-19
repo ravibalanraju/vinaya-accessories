@@ -1,89 +1,64 @@
 import { useDeferredValue, useEffect, useState } from 'react'
+import { useDispatch } from 'react-redux'
+import AdminCategoriesTab from '../components/admin/AdminCategoriesTab.jsx'
+import AdminCustomersTab from '../components/admin/AdminCustomersTab.jsx'
+import AdminOrdersTab from '../components/admin/AdminOrdersTab.jsx'
+import AdminOverviewTab from '../components/admin/AdminOverviewTab.jsx'
+import AdminProductsTab from '../components/admin/AdminProductsTab.jsx'
+import AdminStorefrontTab from '../components/admin/AdminStorefrontTab.jsx'
 import SectionHeading from '../components/SectionHeading.jsx'
+import storefrontDefaults from '../data/storefrontSettings.js'
 import useDocumentTitle from '../hooks/useDocumentTitle.js'
+import { fetchProducts } from '../redux/slices/productSlice.js'
+import { hydrateStorefrontSettings } from '../redux/slices/storefrontSlice.js'
 import api from '../utils/api.js'
-import { formatCurrency } from '../utils/formatCurrency.js'
 import { OWNER_EMAIL } from '../utils/owner.js'
-
-const collectionOptions = ['Necklaces', 'Earrings', 'Bracelets', 'Rings']
-
-const emptyForm = {
-  name: '',
-  slug: '',
-  collection: 'Necklaces',
-  categorySlug: 'necklaces',
-  shortDescription: '',
-  description: '',
-  material: '',
-  price: '',
-  oldPrice: '',
-  inventory: '',
-  rating: '4.8',
-  reviewsCount: '0',
-  images: '/products/aurora-cascade.jpg',
-  features: 'Gift-ready box\nDaily wear appeal',
-  details: 'Add your product details here',
-  featured: true,
-}
-
-function textToList(text) {
-  return text
-    .split(/\r?\n|,/)
-    .map((item) => item.trim())
-    .filter(Boolean)
-}
-
-function listToText(items) {
-  return Array.isArray(items) ? items.join('\n') : ''
-}
-
-function createFormFromProduct(product) {
-  return {
-    name: product.name || '',
-    slug: product.slug || '',
-    collection: product.collection || 'Necklaces',
-    categorySlug: product.category?.slug || product.collection?.toLowerCase() || 'necklaces',
-    shortDescription: product.shortDescription || '',
-    description: product.description || '',
-    material: product.material || '',
-    price: product.price ?? '',
-    oldPrice: product.oldPrice ?? '',
-    inventory: product.inventory ?? '',
-    rating: product.rating ?? '4.8',
-    reviewsCount: product.reviewsCount ?? '0',
-    images: (product.images || []).join(', '),
-    features: listToText(product.features),
-    details: listToText(product.details),
-    featured: Boolean(product.featured),
-  }
-}
+import {
+  adminTabs,
+  createCategoryFormFromCategory,
+  createProductFormFromProduct,
+  createSettingsFormFromSettings,
+  emptyCategoryForm,
+  emptyProductForm,
+  textToList,
+} from '../utils/adminForms.js'
 
 async function requestAdminDashboard() {
-  const [overviewResponse, productsResponse] = await Promise.all([
-    api.get('/admin/overview'),
-    api.get('/products'),
-  ])
-
-  return {
-    overview: overviewResponse.data,
-    products: productsResponse.data.products || [],
-  }
+  const { data } = await api.get('/admin/dashboard')
+  return data
 }
 
 function Admin() {
+  const dispatch = useDispatch()
   const [overview, setOverview] = useState({
-    counts: { products: 0, orders: 0, users: 0 },
+    counts: { products: 0, categories: 0, orders: 0, users: 0 },
+    revenue: 0,
+    lowStockCount: 0,
+    featuredProducts: 0,
+    pendingOrders: 0,
     source: 'demo',
   })
   const [products, setProducts] = useState([])
+  const [categories, setCategories] = useState([])
+  const [orders, setOrders] = useState([])
+  const [customers, setCustomers] = useState([])
+  const [lowStockProducts, setLowStockProducts] = useState([])
+  const [recentOrders, setRecentOrders] = useState([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [savingContext, setSavingContext] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [editingId, setEditingId] = useState('')
+  const [activeTab, setActiveTab] = useState('overview')
+  const [editingProductId, setEditingProductId] = useState('')
+  const [editingCategoryId, setEditingCategoryId] = useState('')
   const [search, setSearch] = useState('')
+  const [orderFilter, setOrderFilter] = useState('All')
+  const [productForm, setProductForm] = useState(emptyProductForm)
+  const [categoryForm, setCategoryForm] = useState(emptyCategoryForm)
+  const [settingsForm, setSettingsForm] = useState(
+    createSettingsFormFromSettings(storefrontDefaults),
+  )
   const deferredSearch = useDeferredValue(search)
-  const [form, setForm] = useState(emptyForm)
 
   useDocumentTitle('Admin')
 
@@ -94,7 +69,14 @@ function Admin() {
     try {
       const dashboard = await requestAdminDashboard()
       setOverview(dashboard.overview)
-      setProducts(dashboard.products)
+      setProducts(dashboard.products || [])
+      setCategories(dashboard.categories || [])
+      setOrders(dashboard.orders || [])
+      setCustomers(dashboard.customers || [])
+      setLowStockProducts(dashboard.lowStockProducts || [])
+      setRecentOrders(dashboard.recentOrders || [])
+      setSettingsForm(createSettingsFormFromSettings(dashboard.settings))
+      dispatch(hydrateStorefrontSettings(dashboard.settings))
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
@@ -117,7 +99,14 @@ function Admin() {
 
         if (!ignore) {
           setOverview(dashboard.overview)
-          setProducts(dashboard.products)
+          setProducts(dashboard.products || [])
+          setCategories(dashboard.categories || [])
+          setOrders(dashboard.orders || [])
+          setCustomers(dashboard.customers || [])
+          setLowStockProducts(dashboard.lowStockProducts || [])
+          setRecentOrders(dashboard.recentOrders || [])
+          setSettingsForm(createSettingsFormFromSettings(dashboard.settings))
+          dispatch(hydrateStorefrontSettings(dashboard.settings))
         }
       } catch (requestError) {
         if (!ignore) {
@@ -138,60 +127,105 @@ function Admin() {
     return () => {
       ignore = true
     }
-  }, [])
+  }, [dispatch])
 
-  function handleChange(event) {
+  function handleProductChange(event) {
     const { name, value, type, checked } = event.target
 
-    setForm((current) => ({
+    setProductForm((current) => {
+      const next = {
+        ...current,
+        [name]: type === 'checkbox' ? checked : value,
+      }
+
+      if (name === 'categorySlug') {
+        const selectedCategory = categories.find((item) => item.slug === value)
+
+        if (selectedCategory) {
+          next.collection = selectedCategory.name
+        }
+      }
+
+      return next
+    })
+  }
+
+  function handleCategoryChange(event) {
+    const { name, value } = event.target
+    setCategoryForm((current) => ({ ...current, [name]: value }))
+  }
+
+  function handleSettingsChange(event) {
+    const { name, value } = event.target
+    setSettingsForm((current) => ({ ...current, [name]: value }))
+  }
+
+  function updateCollectionCard(index, field, value) {
+    setSettingsForm((current) => ({
       ...current,
-      [name]: type === 'checkbox' ? checked : value,
+      collectionCards: current.collectionCards.map((card, cardIndex) =>
+        cardIndex === index ? { ...card, [field]: value } : card,
+      ),
     }))
   }
 
-  async function handleSubmit(event) {
+  function updateLookbookShot(index, field, value) {
+    setSettingsForm((current) => ({
+      ...current,
+      lookbookShots: current.lookbookShots.map((shot, shotIndex) =>
+        shotIndex === index ? { ...shot, [field]: value } : shot,
+      ),
+    }))
+  }
+
+  async function handleProductSubmit(event) {
     event.preventDefault()
-    setSaving(true)
+    setSavingContext('product')
     setError('')
     setMessage('')
 
     const payload = {
-      ...form,
-      images: textToList(form.images),
-      features: textToList(form.features),
-      details: textToList(form.details),
+      ...productForm,
+      images: textToList(productForm.images),
+      features: textToList(productForm.features),
+      details: textToList(productForm.details),
     }
 
     try {
-      if (editingId) {
-        await api.put(`/admin/products/${editingId}`, payload)
+      if (editingProductId) {
+        await api.put(`/admin/products/${editingProductId}`, payload)
         setMessage('Product updated successfully.')
       } else {
         await api.post('/admin/products', payload)
         setMessage('Product added successfully.')
       }
 
-      setEditingId('')
-      setForm(emptyForm)
+      setEditingProductId('')
+      setProductForm({
+        ...emptyProductForm,
+        categorySlug: categories[0]?.slug || emptyProductForm.categorySlug,
+        collection: categories[0]?.name || emptyProductForm.collection,
+      })
       await loadDashboardData()
+      dispatch(fetchProducts())
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
           'Unable to save this product right now.',
       )
     } finally {
-      setSaving(false)
+      setSavingContext('')
     }
   }
 
-  async function handleDelete(product) {
+  async function handleDeleteProduct(product) {
     const shouldDelete = window.confirm(`Remove "${product.name}" from the catalog?`)
 
     if (!shouldDelete) {
       return
     }
 
-    setSaving(true)
+    setSavingContext(`product-${product._id || product.slug}`)
     setError('')
     setMessage('')
 
@@ -199,20 +233,150 @@ function Admin() {
       await api.delete(`/admin/products/${product._id || product.slug}`)
       setMessage('Product removed successfully.')
 
-      if (editingId === product._id) {
-        setEditingId('')
-        setForm(emptyForm)
+      if (editingProductId === product._id || editingProductId === product.slug) {
+        setEditingProductId('')
+        setProductForm(emptyProductForm)
       }
 
       await loadDashboardData()
+      dispatch(fetchProducts())
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
           'Unable to remove this product right now.',
       )
     } finally {
-      setSaving(false)
+      setSavingContext('')
     }
+  }
+
+  async function handleCategorySubmit(event) {
+    event.preventDefault()
+    setSavingContext('category')
+    setError('')
+    setMessage('')
+
+    try {
+      if (editingCategoryId) {
+        await api.put(`/admin/categories/${editingCategoryId}`, categoryForm)
+        setMessage('Category updated successfully.')
+      } else {
+        await api.post('/admin/categories', categoryForm)
+        setMessage('Category added successfully.')
+      }
+
+      setEditingCategoryId('')
+      setCategoryForm(emptyCategoryForm)
+      await loadDashboardData()
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          'Unable to save this category right now.',
+      )
+    } finally {
+      setSavingContext('')
+    }
+  }
+
+  async function handleDeleteCategory(category) {
+    const shouldDelete = window.confirm(
+      `Remove the "${category.name}" category from the store?`,
+    )
+
+    if (!shouldDelete) {
+      return
+    }
+
+    setSavingContext(`category-${category._id || category.slug}`)
+    setError('')
+    setMessage('')
+
+    try {
+      await api.delete(`/admin/categories/${category._id || category.slug}`)
+      setMessage('Category removed successfully.')
+
+      if (editingCategoryId === category._id || editingCategoryId === category.slug) {
+        setEditingCategoryId('')
+        setCategoryForm(emptyCategoryForm)
+      }
+
+      await loadDashboardData()
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          'Unable to remove this category right now.',
+      )
+    } finally {
+      setSavingContext('')
+    }
+  }
+
+  async function handleOrderStatusUpdate(orderId, status) {
+    setSavingContext(`order-${orderId}`)
+    setError('')
+    setMessage('')
+
+    try {
+      await api.patch(`/admin/orders/${orderId}/status`, { status })
+      setMessage('Order status updated successfully.')
+      await loadDashboardData()
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          'Unable to update this order right now.',
+      )
+    } finally {
+      setSavingContext('')
+    }
+  }
+
+  async function handleStorefrontSubmit(event) {
+    event.preventDefault()
+    setSavingContext('storefront')
+    setError('')
+    setMessage('')
+
+    const payload = {
+      ...settingsForm,
+      serviceCards: textToList(settingsForm.serviceCards),
+      collectionCards: settingsForm.collectionCards.map((card) => ({
+        title: card.title.trim(),
+        copy: card.copy.trim(),
+      })),
+      lookbookShots: settingsForm.lookbookShots.map((shot) => ({
+        image: shot.image.trim(),
+        title: shot.title.trim(),
+        copy: shot.copy.trim(),
+      })),
+    }
+
+    try {
+      const { data } = await api.put('/admin/storefront', payload)
+      setMessage('Storefront settings updated successfully.')
+      setSettingsForm(createSettingsFormFromSettings(data.settings))
+      dispatch(hydrateStorefrontSettings(data.settings))
+      await loadDashboardData()
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message ||
+          'Unable to save storefront settings right now.',
+      )
+    } finally {
+      setSavingContext('')
+    }
+  }
+
+  function openEditProduct(product) {
+    setActiveTab('products')
+    setEditingProductId(product._id || product.slug)
+    setProductForm(createProductFormFromProduct(product))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function openEditCategory(category) {
+    setEditingCategoryId(category._id || category.slug)
+    setCategoryForm(createCategoryFormFromCategory(category))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const filteredProducts = products.filter((product) => {
@@ -222,13 +386,18 @@ function Admin() {
     return searchTarget.includes(deferredSearch.trim().toLowerCase())
   })
 
+  const visibleOrders =
+    orderFilter === 'All'
+      ? orders
+      : orders.filter((order) => order.status === orderFilter)
+
   return (
     <div className="page admin-layout">
       <section className="admin-header">
         <SectionHeading
           eyebrow="Owner admin"
-          title="Manage your jewelry catalog from one place."
-          description="Add, update, and remove products from the live catalog. This admin studio only opens for the owner account."
+          title="Run Vinaya accessories from one dashboard."
+          description="This studio now covers the key things you will usually want to manage before going live: products, categories, orders, customers, and storefront content."
         />
 
         <div className="admin-meta-grid">
@@ -241,8 +410,8 @@ function Admin() {
             <strong>{overview.counts.products} products</strong>
           </div>
           <div>
-            <span>Orders tracked</span>
-            <strong>{overview.counts.orders}</strong>
+            <span>Customers</span>
+            <strong>{overview.counts.users}</strong>
           </div>
           <div>
             <span>Data source</span>
@@ -253,7 +422,7 @@ function Admin() {
         {overview.source === 'demo' ? (
           <div className="notice-banner">
             Demo mode is active. Admin changes work now, but for permanent live
-            catalog updates you should connect MongoDB Atlas.
+            updates you should connect MongoDB Atlas before deployment.
           </div>
         ) : null}
 
@@ -261,233 +430,89 @@ function Admin() {
         {error ? <div className="notice-banner">{error}</div> : null}
       </section>
 
-      <div className="admin-grid">
-        <section className="admin-panel">
-          <div className="admin-panel__header">
-            <div>
-              <p className="eyebrow">{editingId ? 'Edit product' : 'Add product'}</p>
-              <h2>{editingId ? 'Update this piece' : 'Create a new catalog item'}</h2>
-            </div>
-
-            {editingId ? (
-              <button
-                type="button"
-                className="button button--ghost"
-                onClick={() => {
-                  setEditingId('')
-                  setForm(emptyForm)
-                  setMessage('')
-                }}
-              >
-                New draft
-              </button>
-            ) : null}
-          </div>
-
-          <form className="admin-form" onSubmit={handleSubmit}>
-            <label>
-              <span>Name</span>
-              <input name="name" value={form.name} onChange={handleChange} required />
-            </label>
-
-            <div className="admin-form__split">
-              <label>
-                <span>Slug</span>
-                <input
-                  name="slug"
-                  value={form.slug}
-                  onChange={handleChange}
-                  placeholder="auto-generated if left blank"
-                />
-              </label>
-
-              <label>
-                <span>Collection</span>
-                <select name="collection" value={form.collection} onChange={handleChange}>
-                  {collectionOptions.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-
-            <label>
-              <span>Category slug</span>
-              <input
-                name="categorySlug"
-                value={form.categorySlug}
-                onChange={handleChange}
-                required
-              />
-            </label>
-
-            <label>
-              <span>Short description</span>
-              <textarea
-                name="shortDescription"
-                value={form.shortDescription}
-                onChange={handleChange}
-                rows="3"
-                required
-              />
-            </label>
-
-            <label>
-              <span>Full description</span>
-              <textarea
-                name="description"
-                value={form.description}
-                onChange={handleChange}
-                rows="5"
-                required
-              />
-            </label>
-
-            <label>
-              <span>Material</span>
-              <input name="material" value={form.material} onChange={handleChange} required />
-            </label>
-
-            <div className="admin-form__grid">
-              <label>
-                <span>Price</span>
-                <input name="price" type="number" value={form.price} onChange={handleChange} required />
-              </label>
-              <label>
-                <span>Old price</span>
-                <input name="oldPrice" type="number" value={form.oldPrice} onChange={handleChange} />
-              </label>
-              <label>
-                <span>Inventory</span>
-                <input name="inventory" type="number" value={form.inventory} onChange={handleChange} required />
-              </label>
-              <label>
-                <span>Rating</span>
-                <input name="rating" type="number" step="0.1" min="0" max="5" value={form.rating} onChange={handleChange} />
-              </label>
-              <label>
-                <span>Reviews</span>
-                <input name="reviewsCount" type="number" value={form.reviewsCount} onChange={handleChange} />
-              </label>
-            </div>
-
-            <label>
-              <span>Image URLs</span>
-              <textarea
-                name="images"
-                value={form.images}
-                onChange={handleChange}
-                rows="3"
-                placeholder="/products/aurora-cascade.jpg, https://..."
-              />
-            </label>
-
-            <div className="admin-form__split">
-              <label>
-                <span>Features</span>
-                <textarea
-                  name="features"
-                  value={form.features}
-                  onChange={handleChange}
-                  rows="5"
-                />
-              </label>
-              <label>
-                <span>Details</span>
-                <textarea
-                  name="details"
-                  value={form.details}
-                  onChange={handleChange}
-                  rows="5"
-                />
-              </label>
-            </div>
-
-            <label className="admin-checkbox">
-              <input
-                name="featured"
-                type="checkbox"
-                checked={form.featured}
-                onChange={handleChange}
-              />
-              <span>Show as featured product</span>
-            </label>
-
-            <button className="button" type="submit" disabled={saving}>
-              {saving ? 'Saving...' : editingId ? 'Update product' : 'Add product'}
-            </button>
-          </form>
-        </section>
-
-        <section className="admin-panel">
-          <div className="admin-panel__header">
-            <div>
-              <p className="eyebrow">Catalog list</p>
-              <h2>Current products</h2>
-            </div>
-
-            <label className="admin-search">
-              <span>Search</span>
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by name or collection"
-              />
-            </label>
-          </div>
-
-          {loading ? (
-            <div className="empty-panel empty-panel--compact">Loading admin products...</div>
-          ) : (
-            <div className="admin-product-list">
-              {filteredProducts.map((product) => (
-                <article key={product._id || product.slug} className="admin-product-card">
-                  <img src={product.images?.[0]} alt={product.name} />
-
-                  <div className="admin-product-card__content">
-                    <div>
-                      <span className="cart-card__tag">{product.collection}</span>
-                      <h3>{product.name}</h3>
-                      <p>{product.shortDescription}</p>
-                    </div>
-
-                    <div className="admin-product-card__meta">
-                      <strong>{formatCurrency(product.price)}</strong>
-                      <span>{product.inventory} in stock</span>
-                    </div>
-
-                    <div className="admin-product-card__actions">
-                      <button
-                        type="button"
-                        className="button button--ghost"
-                        onClick={() => {
-                          setEditingId(product._id)
-                          setForm(createFormFromProduct(product))
-                          window.scrollTo({ top: 0, behavior: 'smooth' })
-                        }}
-                      >
-                        Edit
-                      </button>
-
-                      <button
-                        type="button"
-                        className="button admin-delete"
-                        disabled={saving}
-                        onClick={() => handleDelete(product)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
+      <div className="admin-tabs">
+        {adminTabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            className={`admin-tab${activeTab === tab.id ? ' admin-tab--active' : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
+
+      {activeTab === 'overview' ? (
+        <AdminOverviewTab
+          loading={loading}
+          overview={overview}
+          lowStockProducts={lowStockProducts}
+          recentOrders={recentOrders}
+        />
+      ) : null}
+
+      {activeTab === 'products' ? (
+        <AdminProductsTab
+          categories={categories}
+          editingProductId={editingProductId}
+          emptyProductForm={emptyProductForm}
+          filteredProducts={filteredProducts}
+          handleDeleteProduct={handleDeleteProduct}
+          handleProductChange={handleProductChange}
+          handleProductSubmit={handleProductSubmit}
+          loading={loading}
+          openEditProduct={openEditProduct}
+          productForm={productForm}
+          savingContext={savingContext}
+          search={search}
+          setEditingProductId={setEditingProductId}
+          setProductForm={setProductForm}
+          setSearch={setSearch}
+        />
+      ) : null}
+
+      {activeTab === 'categories' ? (
+        <AdminCategoriesTab
+          categories={categories}
+          categoryForm={categoryForm}
+          editingCategoryId={editingCategoryId}
+          emptyCategoryForm={emptyCategoryForm}
+          handleCategoryChange={handleCategoryChange}
+          handleCategorySubmit={handleCategorySubmit}
+          handleDeleteCategory={handleDeleteCategory}
+          openEditCategory={openEditCategory}
+          savingContext={savingContext}
+          setCategoryForm={setCategoryForm}
+          setEditingCategoryId={setEditingCategoryId}
+        />
+      ) : null}
+
+      {activeTab === 'orders' ? (
+        <AdminOrdersTab
+          handleOrderStatusUpdate={handleOrderStatusUpdate}
+          loading={loading}
+          orderFilter={orderFilter}
+          savingContext={savingContext}
+          setOrderFilter={setOrderFilter}
+          visibleOrders={visibleOrders}
+        />
+      ) : null}
+
+      {activeTab === 'customers' ? (
+        <AdminCustomersTab customers={customers} loading={loading} />
+      ) : null}
+
+      {activeTab === 'storefront' ? (
+        <AdminStorefrontTab
+          handleSettingsChange={handleSettingsChange}
+          handleStorefrontSubmit={handleStorefrontSubmit}
+          savingContext={savingContext}
+          settingsForm={settingsForm}
+          updateCollectionCard={updateCollectionCard}
+          updateLookbookShot={updateLookbookShot}
+        />
+      ) : null}
     </div>
   )
 }

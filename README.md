@@ -6,7 +6,7 @@ Vinaya accessories is a clean full-stack jewelry storefront with a React fronten
 
 - `client/`: React + Vite + React Router + Redux Toolkit
 - `server/`: Node.js + Express + optional MongoDB with Mongoose
-- Demo-ready auth, cart, orders, and admin product routes
+- Demo-ready auth, cart, orders, storefront settings, and owner-only admin routes
 
 ## Run locally
 
@@ -32,6 +32,7 @@ Backend: [http://localhost:5000](http://localhost:5000)
 
 - Route: `/admin`
 - Access is restricted to the configured owner email and admin role.
+- Manage products, collections, order statuses, customer summaries, and homepage/footer content from one dashboard.
 - In demo mode, the owner admin account is available immediately.
 - In database mode, set `OWNER_EMAIL`, `OWNER_NAME`, and `OWNER_PASSWORD` on the backend so the owner account is seeded with admin access.
 
